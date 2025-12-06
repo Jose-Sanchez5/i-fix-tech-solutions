@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login Firebase - Demo</title>
+  <style>
+    /* Estilos simples y limpios */
+    :root{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{display:flex;align-items:center;justify-content:center;height:100vh;background:#f3f4f6;margin:0}
+    .card{background:#fff;padding:28px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.08);width:360px}
+    h2{text-align:center;margin:0 0 18px}
+    .input{width:100%;padding:10px 12px;margin:8px 0;border:1px solid #e5e7eb;border-radius:8px;font-size:14px}
+    .btn{width:100%;padding:10px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;margin-top:10px}
+    .btn.alt{background:#e5e7eb;color:#111}
+    .small{font-size:13px;color:#6b7280;margin-top:8px;text-align:center}
+    .row{display:flex;gap:10px}
+    .hidden{display:none}
+    .error{color:#b91c1c;font-size:13px;margin-top:6px}
+    /* logo style */
+img.logo-image {
+    width: 200px;
+    display: block;
+    margin: auto;
+    padding: 5px;
+}
+  </style>
+</head>
+<body>
+
+  <div class="card" id="auth-card">
+
+    <img src="/12 img.jpg" class="logo-image" alt="">
+    <h2 id="card-title">Iniciar sesión</h2>
+
+    <!-- FORM: LOGIN -->
+    <div id="login-form">
+      <input id="login-email" class="input" type="email" placeholder="Correo electrónico" />
+      <input id="login-password" class="input" type="password" placeholder="Contraseña" />
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px">
+        <input id="remember-me" type="checkbox" /> Recordarme
+      </label>
+      <div id="login-error" class="error"></div>
+      <button id="btn-login" class="btn">Entrar</button>
+      <button id="btn-to-register" class="btn alt">Crear cuenta</button>
+      <div class="small"><a href="#" id="btn-forgot">¿Olvidaste tu contraseña?</a></div>
+    </div>
+
+    <!-- FORM: REGISTER -->
+    <div id="register-form" class="hidden">
+      <input id="reg-email" class="input" type="email" placeholder="Correo electrónico" />
+      <input id="reg-password" class="input" type="password" placeholder="Contraseña (mín. 6 caracteres)" />
+      <div id="reg-error" class="error"></div>
+      <button id="btn-register" class="btn">Crear cuenta</button>
+      <button id="btn-to-login" class="btn alt">Volver al login</button>
+    </div>
+
+    <!-- PANEL: USUARIO LOGUEADO -->
+    <div id="user-panel" class="hidden">
+      <p style="text-align:center">Has iniciado sesión como:</p>
+      <p id="user-email" style="text-align:center;font-weight:600"></p>
+      <div class="row" style="margin-top:12px">
+        <button id="btn-logout" class="btn alt" style="flex:1">Cerrar sesión</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- USO DEL SDK MODULAR DE FIREBASE VÍA CDN -->
+  <script type="module">
+    // IMPORTS desde CDN (modular API)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      sendPasswordResetEmail,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+    // -------------------------------------------------------------------------
+    // 1) Pega aquí tu firebaseConfig (lo obtienes en Firebase Console > Add app)
+    // -------------------------------------------------------------------------
+    const firebaseConfig = {
+      // TU_FIREBASE_CONFIG_AQUI
+      // example:
+      // apiKey: "AIza....",
+      // authDomain: "tu-proyecto.firebaseapp.com",
+      // projectId: "tu-proyecto",
+      // appId: "1:...:web:..."
+    };
+
+    // Inicializa Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Elementos DOM
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const userPanel = document.getElementById('user-panel');
+    const cardTitle = document.getElementById('card-title');
+
+    const loginEmail = document.getElementById('login-email');
+    const loginPassword = document.getElementById('login-password');
+    const loginError = document.getElementById('login-error');
+    const rememberMe = document.getElementById('remember-me');
+
+    const regEmail = document.getElementById('reg-email');
+    const regPassword = document.getElementById('reg-password');
+    const regError = document.getElementById('reg-error');
+
+    const userEmailDisplay = document.getElementById('user-email');
+
+    // Botones
+    document.getElementById('btn-to-register').addEventListener('click', () => {
+      loginForm.classList.add('hidden');
+      registerForm.classList.remove('hidden');
+      userPanel.classList.add('hidden');
+      cardTitle.textContent = 'Crear cuenta';
+    });
+
+    document.getElementById('btn-to-login').addEventListener('click', () => {
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+      userPanel.classList.add('hidden');
+      cardTitle.textContent = 'Iniciar sesión';
+    });
+
+    // Registro
+    document.getElementById('btn-register').addEventListener('click', async () => {
+      regError.textContent = '';
+      const email = regEmail.value.trim();
+      const password = regPassword.value;
+      if (!email || password.length < 6) {
+        regError.textContent = 'Correo válido y contraseña mínima 6 caracteres.';
+        return;
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        // al crear usuario, onAuthStateChanged lo detectará y cambiará la UI
+      } catch (err) {
+        regError.textContent = err.message || 'Error al crear cuenta.';
+      }
+    });
+
+    // Login
+    document.getElementById('btn-login').addEventListener('click', async () => {
+      loginError.textContent = '';
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+      if (!email || !password) {
+        loginError.textContent = 'Introduce correo y contraseña.';
+        return;
+      }
+
+      try {
+        // Persistencia según checkbox
+        if (rememberMe.checked) {
+          await setPersistence(auth, browserLocalPersistence);
+        } else {
+          await setPersistence(auth, browserSessionPersistence);
+        }
+
+        await signInWithEmailAndPassword(auth, email, password);
+        // al iniciar, onAuthStateChanged lo detectará
+      } catch (err) {
+        loginError.textContent = err.message || 'Error al iniciar sesión.';
+      }
+    });
+
+    // Olvidé contraseña
+    document.getElementById('btn-forgot').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = loginEmail.value.trim() || prompt('Introduce tu correo para enviar restablecimiento:');
+      if (!email) return alert('Correo requerido.');
+      try {
+        await sendPasswordResetEmail(auth, email);
+        alert('Correo de restablecimiento enviado (revisa spam).');
+      } catch (err) {
+        alert('Error: ' + (err.message || 'No se pudo enviar correo.'));
+      }
+    });
+
+    // Cerrar sesión
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // Escucha de estado de autenticación
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Usuario logueado
+        loginForm.classList.add('hidden');
+        registerForm.classList.add('hidden');
+        userPanel.classList.remove('hidden');
+        cardTitle.textContent = 'Cuenta';
+        userEmailDisplay.textContent = user.email || '(sin correo)';
+      } else {
+        // No hay usuario
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        userPanel.classList.add('hidden');
+        cardTitle.textContent = 'Iniciar sesión';
+      }
+    });
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+/* ========================
+   Estilo moderno tipo POS
+   ======================== */
+
+body {
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  background: #f9fafb;
+  color: #333;
+}
+
+/* Header */
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-title {
+  font-weight: 600;
+  font-size: 1.2em;
+}
+
+.brand-sub {
+  font-size: 0.8em;
+  color: #6b7280;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.actions input {
+  border: 1px solid #d1d5db;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f9fafb;
+  min-width: 220px;
+  transition: all 0.2s;
+}
+
+.actions input:focus {
+  border-color: #2dd4bf;
+  outline: none;
+  background: #fff;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.primary {
+  background-color: #2dd4bf;
+  color: #fff;
+  cursor: pointer;
+}
+
+.secondary {
+  background: #2dd4bf;
+  color: #fff;
+}
+
+
+
+button:hover {
+  transform: scale(1.03);
+  opacity: 0.95;
+}
+
+/* Layout principal */
+.container {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 20px;
+  padding: 20px;
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.side {
+  background: #ffffff;
+  border-left: 1px solid #e5e7eb;
+}
+
+/* Tabla de productos */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.products {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.products th,
+.products td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #f3f4f6;
+  text-align: left;
+}
+
+.products thead {
+  background: #f3f4f6;
+  font-weight: 600;
+}
+
+.products tr:hover {
+  background: #ecfeff;
+}
+
+/* Panel lateral */
+.side h4 {
+  margin-top: 0;
+}
+
+.low-list {
+  list-style: none;
+  padding: 0;
+}
+
+.low-list li {
+  background: #fef2f2;
+  color: #b91c1c;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.summary {
+  margin-top: 10px;
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.95em;
+}
+
+/* Modales */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal[aria-hidden="false"] {
+  display: flex;
+}
+
+.modal-content {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-content label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+  color: #374151;
+}
+
+.modal-content input,
+.modal-content select {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 4px;
+  font-family: "Poppins";
+}
+
+.modal-content input:focus {
+  outline: none;
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 2px #99f6e4;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+/* Scroll personalizado */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.sales-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.sales-table th, .sales-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f3f4f6;
+  text-align: left;
+}
+
+button.small {
+  padding: 4px 8px;
+  font-size: 0.8em;
+}
+
+button.full {
+  width: 100%;
+  margin-top: 10px;
+}
